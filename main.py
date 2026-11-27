@@ -23,6 +23,7 @@ Pure Python stdlib. Deterministic: the same bytes on every run.
 
 import os
 import sys
+import unicodedata
 
 WORD = "Introvert"
 
@@ -30,13 +31,19 @@ DEFAULT_OUTPUT = "/output/entry.txt"
 
 
 def validate(word):
-    """Enforce the competition gate: 1-20 chars, one word, not blank."""
+    """Enforce the competition gate: 1-20 chars, one word, not blank,
+    no control / non-printable characters."""
     if not word or word.strip() == "":
         raise ValueError("entry must not be empty or whitespace-only")
     if "\n" in word or "\r" in word:
         raise ValueError("entry must be exactly one word, no line breaks")
     if any(ch.isspace() for ch in word):
         raise ValueError("entry must be a single word, no spaces")
+    if any(unicodedata.category(ch).startswith("C") or ord(ch) < 32
+           for ch in word):
+        raise ValueError(
+            "entry must be plain printable text, no control characters"
+        )
     n = len(word)
     if n < 1 or n > 20:
         raise ValueError("entry must be 1-20 characters, got %d" % n)

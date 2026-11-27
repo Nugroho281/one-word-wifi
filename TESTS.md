@@ -20,3 +20,17 @@ Results (2026-11-28, build run):
 - Negative checks verified: `''`, `'   '`, `'two words'`, a 21-char word
   and `'a\nb'` are all rejected with `ValueError`; `'Introvert'` is
   accepted.
+
+Results (2026-11-28, fix run — control-character rejection added to
+`validate()`):
+
+- Both runs exit 0, byte-identical, content exactly `Introvert`
+  (9 chars / 9 bytes), no trailing newline — unchanged.
+- New negative checks verified: a word containing `\x01`
+  (`'a\x01b'`) and a word containing a tab (`'a\tb'`) are both rejected
+  with `ValueError` (control / non-printable characters).
+- Old negatives re-verified in the same run: `''`, `'   '`,
+  `'two words'`, a 21-char word and `'a\nb'` all still rejected with
+  `ValueError`; `'Introvert'` still accepted.
+- Full suite (`/tmp/wifi-fix/test_validate.py`, vanilla `python3`,
+  pure stdlib): **ALL TESTS PASSED**.
